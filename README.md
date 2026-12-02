@@ -34,6 +34,32 @@ The checklist editor's Streak (days) field lets you correct the displayed streak
 
 Dailies are saved in this browser's local storage, not synced with Google or other devices. Clearing site data removes them. If storage is blocked or full, the page displays a warning and changes only survive in the current tab.
 
+## Private task manager
+
+Open Games > Task Manager or [pages/task-manager.html](pages/task-manager.html). Sign in with Google, create sections such as Clothing brand or Ideas, and add tasks with notes, priorities, due dates, and subtasks. Tasks stay until you complete or delete them; they do not reset at midnight. Search, status filters, and sorting work within the selected section or across All tasks.
+
+**Required setup:** publish the updated [firestore.rules](firestore.rules) in Firebase Console > Firestore Database > Rules. The task manager uses `users/{uid}/taskSections/{sectionId}` and `users/{uid}/tasks/{taskId}`. Only the authenticated account matching that UID can read or write those records. Other visitors and signed-in accounts cannot read your tasks. Existing typing, drawing, music, and feedback permissions remain unchanged. Google sign-in and authorized domains use the existing Firebase setup above.
+
+There is no fixed total task or section limit in the app. Each task is a separate Firestore document; bulk additions commit in batches of 400, and the interface renders 80 matching tasks at a time with Load more. Firestore quotas, billing, and browser memory still apply: live listeners currently read all your task and section documents for counts, search, and sorting. A task supports up to 200 subtasks; split larger checklists into multiple tasks.
+
+Bulk add accepts one task per line, numbered/bulleted lists, or JSON. Copy AI prompt copies a planning prompt for an external AI tool; the site does not call an AI service or automatically send your task list anywhere. Paste the generated result back into Bulk add, or import a `.txt` or `.json` file. Structured JSON can include details:
+
+```json
+[
+	{
+		"title": "Plan the first clothing drop",
+		"notes": "Start with a small collection.",
+		"priority": "high",
+		"due": "",
+		"steps": ["Gather references", "Compare fabric suppliers"]
+	}
+]
+```
+
+Bulk add validates the entire list before writing. If a later batch fails, already committed tasks remain saved and the editor retains only the remaining tasks for retry. Export backup downloads JSON containing your sections and all tasks; keep that file private. Importing its task list adds those tasks into the section selected in Bulk add, rather than automatically recreating the old section structure. Deleting a section preserves its tasks under All tasks as Unfiled; edit them to move them into another section.
+
+The task manager requires sign-in and an initial online connection. It does not save task data to localStorage or enable persistent Firestore disk caching. Signing out or switching accounts clears the visible workspace and editors. Wait for the saved status before closing the page; failed saves keep the editor open, while writes awaiting a connection remain pending. Firebase Authentication uses the site's existing sign-in persistence, so sign out when finished on a shared device. Serve over HTTPS or localhost for Google sign-in and clipboard access.
+
 ## Music library
 
 Music files are stored in Firebase Storage under `music/`; track titles, release status, and file URLs are stored in the `musicTracks` Firestore collection. The music page is public-read, while uploads, edits, and deletes require the configured site admin Google account.

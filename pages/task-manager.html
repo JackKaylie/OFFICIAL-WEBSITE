@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TASK MANAGER</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="task-manager-icon.png">
+    <link rel="stylesheet" href="page-theme.css">
+    <link rel="stylesheet" href="task-manager.css">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+    <script src="firebase-config.js" defer></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="task-manager.js" defer></script>
+</head>
+<body class="subpage task-page">
+    <div class="back-btn"><a href="games.html">&larr; All Games</a></div>
+    <main class="task-app">
+        <header class="task-heading">
+            <div><p class="task-kicker">PERSONAL WORKSPACE</p><h1>Task Manager</h1></div>
+            <div class="task-account"><span id="task-account">Private workspace</span><button id="sign-in" class="task-primary" type="button" disabled><i data-lucide="log-in" aria-hidden="true"></i>Sign in with Google</button><button id="sign-out" class="task-icon" type="button" title="Sign out" aria-label="Sign out" hidden><i data-lucide="log-out" aria-hidden="true"></i></button></div>
+        </header>
+        <p id="task-status" class="task-status" role="status">Connecting securely...</p>
+        <section id="task-locked" class="task-locked" aria-label="Private workspace">
+            <i data-lucide="lock-keyhole" aria-hidden="true"></i><h2>Just your space.</h2><p>Your projects and ideas are private to your Google account.</p>
+        </section>
+        <div id="task-workspace" class="task-workspace" hidden>
+            <aside class="task-sidebar" aria-label="Project sections">
+                <div class="task-sidebar-heading"><h2>Sections</h2><button id="section-add" class="task-icon" type="button" title="New section" aria-label="New section" data-write><i data-lucide="folder-plus" aria-hidden="true"></i></button></div>
+                <nav id="section-list" aria-label="Sections"></nav>
+                <div class="task-sidebar-footer"><i data-lucide="shield-check" aria-hidden="true"></i><span>Only your account</span></div>
+            </aside>
+            <section class="task-content" aria-labelledby="view-title">
+                <div class="task-view-heading"><div><h2 id="view-title">All tasks</h2><p id="task-summary">0 open tasks</p></div><div class="task-actions"><button id="section-edit" class="task-icon" title="Edit section" aria-label="Edit section" type="button" data-write hidden><i data-lucide="folder-pen" aria-hidden="true"></i></button><button id="task-export" class="task-icon" title="Export backup" aria-label="Export backup" type="button"><i data-lucide="download" aria-hidden="true"></i></button><button id="task-bulk" class="task-secondary" type="button" data-write><i data-lucide="list-plus" aria-hidden="true"></i>Bulk add</button><button id="task-add" class="task-primary" type="button" data-write><i data-lucide="plus" aria-hidden="true"></i>New task</button></div></div>
+                <div class="task-progress"><progress id="task-progress" max="1" value="0" aria-label="Section completion"></progress><span id="task-progress-label">0 / 0 done</span></div>
+                <div class="task-toolbar"><div class="task-filters" role="group" aria-label="Task status"><button data-filter="open" aria-pressed="true" type="button">Open</button><button data-filter="all" aria-pressed="false" type="button">All</button><button data-filter="done" aria-pressed="false" type="button">Done</button></div><label class="task-search"><i data-lucide="search" aria-hidden="true"></i><input id="task-search" type="search" placeholder="Search tasks" aria-label="Search tasks"></label><label class="task-sort"><span class="sr-only">Sort tasks</span><select id="task-sort"><option value="newest">Newest first</option><option value="priority">Priority</option><option value="due">Due date</option><option value="oldest">Oldest first</option></select></label></div>
+                <div id="task-list" aria-label="Tasks"></div>
+                <button id="task-more" class="task-secondary task-more" type="button" hidden>Load more</button>
+            </section>
+        </div>
+    </main>
+    <dialog id="section-dialog" class="task-dialog" aria-labelledby="section-dialog-title">
+        <form id="section-form"><div class="task-dialog-heading"><h2 id="section-dialog-title">New section</h2><button class="task-icon" type="button" data-close title="Close" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div><label>Section name<input id="section-name" maxlength="120" placeholder="Clothing brand" required></label><p id="section-error" class="task-error" role="alert"></p><div class="task-dialog-actions"><button id="section-delete" class="task-danger" type="button" data-write hidden><i data-lucide="trash-2" aria-hidden="true"></i>Delete section</button><button class="task-primary" type="submit" data-write><i data-lucide="check" aria-hidden="true"></i>Save section</button></div></form>
+    </dialog>
+    <dialog id="task-dialog" class="task-dialog" aria-labelledby="task-dialog-title">
+        <form id="task-form"><div class="task-dialog-heading"><h2 id="task-dialog-title">New task</h2><button class="task-icon" type="button" data-close title="Close" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div>
+            <label>Task<input id="task-title" maxlength="240" placeholder="Sketch the next collection" required></label>
+            <label>Section<select id="task-section" required></select></label>
+            <div class="task-fields"><label>Priority<select id="task-priority"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label><label>Due date<input id="task-due" type="date" min="1900-01-01" max="9999-12-31"></label></div>
+            <label>Notes<textarea id="task-notes" rows="3" maxlength="10000" placeholder="Details, links, or a starting point"></textarea></label>
+            <label>Subtasks<textarea id="task-steps" rows="4" maxlength="20000" placeholder="Gather references&#10;Draft three concepts&#10;Choose a direction"></textarea></label>
+            <p id="task-error" class="task-error" role="alert"></p><div class="task-dialog-actions"><button id="task-delete" class="task-danger" type="button" data-write hidden><i data-lucide="trash-2" aria-hidden="true"></i>Delete task</button><button class="task-primary" type="submit" data-write><i data-lucide="check" aria-hidden="true"></i>Save task</button></div>
+        </form>
+    </dialog>
+    <dialog id="bulk-dialog" class="task-dialog" aria-labelledby="bulk-dialog-title">
+        <form id="bulk-form"><div class="task-dialog-heading"><h2 id="bulk-dialog-title">Bulk add</h2><button class="task-icon" type="button" data-close title="Close" aria-label="Close"><i data-lucide="x" aria-hidden="true"></i></button></div><label>Section<select id="bulk-section" required></select></label><label>Task list<textarea id="bulk-text" rows="10" placeholder="Research fabric suppliers&#10;Plan the first drop&#10;Build a launch checklist" required></textarea></label><div class="task-bulk-tools"><button id="copy-prompt" class="task-secondary" type="button"><i data-lucide="copy" aria-hidden="true"></i>Copy AI prompt</button><label class="task-file task-secondary"><i data-lucide="upload" aria-hidden="true"></i>Import list<input id="bulk-file" type="file" accept=".txt,.json,text/plain,application/json"></label></div><p id="bulk-error" class="task-error" role="alert"></p><div class="task-dialog-actions"><button class="task-primary" type="submit" data-write><i data-lucide="list-plus" aria-hidden="true"></i>Add tasks</button></div></form>
+    </dialog>
+    <script src="page-motion.js"></script>
+</body>
+</html>

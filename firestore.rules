@@ -12,6 +12,36 @@ service cloud.firestore {
 			match /typingRuns/{runId} {
 				allow read, write: if request.auth != null && request.auth.uid == userId;
 			}
+
+			match /taskSections/{sectionId} {
+				allow read, delete: if request.auth != null && request.auth.uid == userId;
+				allow create, update: if request.auth != null && request.auth.uid == userId
+					&& request.resource.data.keys().hasOnly(['name', 'createdAt'])
+					&& request.resource.data.name is string
+					&& request.resource.data.name.size() > 0
+					&& request.resource.data.name.size() <= 120
+					&& request.resource.data.createdAt is number;
+			}
+
+			match /tasks/{taskId} {
+				allow read, delete: if request.auth != null && request.auth.uid == userId;
+				allow create, update: if request.auth != null && request.auth.uid == userId
+					&& request.resource.data.keys().hasOnly(['title', 'notes', 'sectionId', 'priority', 'due', 'steps', 'done', 'createdAt', 'updatedAt'])
+					&& request.resource.data.title is string
+					&& request.resource.data.title.size() > 0
+					&& request.resource.data.title.size() <= 240
+					&& request.resource.data.notes is string
+					&& request.resource.data.notes.size() <= 10000
+					&& request.resource.data.sectionId is string
+					&& request.resource.data.priority in ['high', 'normal', 'low']
+					&& request.resource.data.due is string
+					&& request.resource.data.due.size() <= 10
+					&& request.resource.data.steps is list
+					&& request.resource.data.steps.size() <= 200
+					&& request.resource.data.done is bool
+					&& request.resource.data.createdAt is number
+					&& request.resource.data.updatedAt is number;
+			}
 		}
 
 		match /drawingReferences/{referenceId} {
