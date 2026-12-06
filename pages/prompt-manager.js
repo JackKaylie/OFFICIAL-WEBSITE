@@ -253,9 +253,20 @@
             heading.append(details, favorite);
             const content = document.createElement('p');
             content.className = 'prompt-content';
+            content.id = `prompt-content-${prompt.id}`;
             content.textContent = prompt.content;
+            content.hidden = prompt.expanded !== true;
             const actions = document.createElement('div');
             actions.className = 'card-actions';
+            const toggle = action(content.hidden ? 'Show prompt' : 'Hide prompt', 'chevron-down', 'secondary-button', () => {
+                prompt.expanded = content.hidden;
+                content.hidden = !prompt.expanded;
+                toggle.setAttribute('aria-expanded', String(prompt.expanded));
+                toggle.lastChild.textContent = prompt.expanded ? 'Hide prompt' : 'Show prompt';
+                save();
+            });
+            toggle.setAttribute('aria-expanded', String(!content.hidden));
+            toggle.setAttribute('aria-controls', content.id);
             const copy = action('Copy', 'copy', 'primary-button', () => copyPrompt(prompt, copy));
             const edit = action('Edit', 'pencil', 'secondary-button', () => openEditor(prompt));
             const remove = action('Delete', 'trash-2', 'secondary-button', () => {
@@ -265,7 +276,7 @@
                 render();
                 announcement.textContent = 'Prompt deleted';
             });
-            actions.append(copy, edit, remove);
+            actions.append(toggle, copy, edit, remove);
             card.append(heading, content, actions);
             list.append(card);
         });

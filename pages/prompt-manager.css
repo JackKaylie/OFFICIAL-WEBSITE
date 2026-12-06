@@ -44,8 +44,9 @@ body.subpage .prompts-heading { padding: 0 0 30px; display: flex; align-items: f
 .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .card-heading h3 { margin: 0; font-size: 1rem; line-height: 1.4; overflow-wrap: anywhere; }
 .prompt-category { display: block; color: #a7d8c2; font-size: 0.75rem; margin-top: 6px; overflow-wrap: anywhere; }
-.prompt-content { color: #b6c2cc; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0; }
-.card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(217, 194, 154, 0.14); }
+.prompt-content { color: #b6c2cc; font-size: 0.88rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; margin: 16px 0 0; }
+.card-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(217, 194, 154, 0.14); }
+.card-actions button[aria-expanded="true"] svg { transform: rotate(180deg); }
 .card-actions button { min-height: 36px; }
 .card-actions .primary-button, .card-actions .secondary-button { padding: 7px 12px; }
 .icon-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 8px; color: #b6c2cc; background: transparent; border: 1px solid var(--page-line); border-radius: 4px; flex-shrink: 0; }
