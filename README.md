@@ -34,6 +34,12 @@ The checklist editor's Streak (days) field lets you correct the displayed streak
 
 Dailies are saved in this browser's local storage, not synced with Google or other devices. Clearing site data removes them. If storage is blocked or full, the page displays a warning and changes only survive in the current tab.
 
+## Prompt manager
+
+Open Games > Prompt Manager or [pages/prompt-manager.html](pages/prompt-manager.html). Organize prompts in up to three nested folder levels, such as Pinterest Pins > Pin Types > Product Pins. Use the breadcrumb to navigate, and edit a prompt to move it to another folder. Deleting a folder moves its prompts and subfolders up one level. Search and Favorites include the current folder and its descendants. Existing prompts remain in the library root with their categories intact.
+
+Prompts and folders are stored only in this browser and are not synced; clearing site data removes them. The site does not send prompts to an AI service. Clipboard access requires HTTPS or localhost.
+
 ## Private task manager
 
 Open Games > Task Manager or [pages/task-manager.html](pages/task-manager.html). Sign in with Google, create sections such as Clothing brand or Ideas, and add tasks with notes, priorities, due dates, and subtasks. Tasks stay until you complete or delete them; they do not reset at midnight. Search, status filters, and sorting work within the selected section or across All tasks.
