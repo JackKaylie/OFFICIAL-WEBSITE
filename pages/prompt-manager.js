@@ -145,8 +145,7 @@
             button.addEventListener('click', () => { currentFolderId = folder.id; render(); });
             breadcrumbs.append(button);
         });
-        document.getElementById('add-folder').disabled = path.length > 3;
-        document.getElementById('add-folder').title = path.length > 3 ? 'Maximum of three folder levels' : 'Create a folder here';
+        document.getElementById('add-folder').title = 'Create a folder here';
         const folderSection = document.getElementById('folder-section');
         folderSection.hidden = searching;
         const folderList = document.getElementById('folder-list');
@@ -156,7 +155,7 @@
         if (!children.length) {
             const empty = document.createElement('p');
             empty.className = 'folder-empty';
-            empty.textContent = path.length > 3 ? 'Maximum folder depth reached.' : 'No folders here yet.';
+            empty.textContent = 'No folders here yet.';
             folderList.append(empty);
         }
         children.forEach((folder) => {
@@ -297,7 +296,7 @@
         if (!name) return;
         const existing = folders.find((folder) => folder.id === editingFolderId);
         if (existing) existing.name = name;
-        else if (folderPath(currentFolderId).length < 3) folders.push({ id: crypto.randomUUID(), name, parentId: currentFolderId });
+        else folders.push({ id: crypto.randomUUID(), name, parentId: currentFolderId });
         save();
         clearFilters();
         folderDialog.close();

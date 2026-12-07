@@ -36,7 +36,7 @@ Dailies are saved in this browser's local storage, not synced with Google or oth
 
 ## Prompt manager
 
-Open Games > Prompt Manager or [pages/prompt-manager.html](pages/prompt-manager.html). Organize prompts in up to three nested folder levels, such as Pinterest Pins > Pin Types > Product Pins. Use the breadcrumb to navigate, and edit a prompt to move it to another folder. Expand or collapse each prompt without losing access to its copy button. Deleting a folder moves its prompts and subfolders up one level. Search and Favorites include the current folder and its descendants. Existing prompts remain in the library root with their categories intact.
+Open Games > Prompt Manager or [pages/prompt-manager.html](pages/prompt-manager.html). Organize prompts in nested folders, such as Pinterest Pins > Pin Types > Product Pins, with no fixed nesting limit. Use the breadcrumb to navigate, and edit a prompt to move it to another folder. Expand or collapse each prompt without losing access to its copy button. Deleting a folder moves its prompts and subfolders up one level. Search and Favorites include the current folder and its descendants. Existing prompts remain in the library root with their categories intact.
 
 Prompts and folders are stored only in this browser and are not synced; clearing site data removes them. The site does not send prompts to an AI service. Clipboard access requires HTTPS or localhost.
 
