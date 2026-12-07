@@ -12,8 +12,12 @@
     const folderInput = document.getElementById('prompt-folder');
     const folderDialog = document.getElementById('folder-dialog');
     const folderName = document.getElementById('folder-name');
+    const moveFolderDialog = document.getElementById('move-folder-dialog');
+    const moveFolderDestination = document.getElementById('move-folder-destination');
     let editingId = null;
     let editingFolderId = null;
+    let movingFolderId = null;
+    let draggedFolderId = null;
     let currentFolderId = null;
     let filter = 'all';
     let canSave = true;
@@ -76,6 +80,56 @@
 
     function inCurrentFolder(folderId) {
         return currentFolderId === null || folderId === currentFolderId || folderPath(folderId).some((folder) => folder.id === currentFolderId);
+    }
+
+    function canMoveFolder(folderId, destinationId) {
+        const folder = folders.find((item) => item.id === folderId);
+        return Boolean(folder) && folder.parentId !== destinationId && (destinationId === null || (folders.some((item) => item.id === destinationId) && !folderPath(destinationId).some((item) => item.id === folderId)));
+    }
+
+    function moveFolder(folderId, destinationId) {
+        if (!canMoveFolder(folderId, destinationId)) return;
+        const folder = folders.find((item) => item.id === folderId);
+        folder.parentId = destinationId;
+        save();
+        render();
+        announcement.textContent = `Moved ${folder.name} to ${destinationId ? folderPath(destinationId).map((item) => item.name).join(' / ') : 'Library'}`;
+    }
+
+    function makeFolderDropTarget(element, destinationId) {
+        element.addEventListener('dragover', (event) => {
+            if (!draggedFolderId || !canMoveFolder(draggedFolderId, destinationId)) return;
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'move';
+            element.classList.add('folder-drop-target');
+        });
+        element.addEventListener('dragleave', (event) => {
+            if (!element.contains(event.relatedTarget)) element.classList.remove('folder-drop-target');
+        });
+        element.addEventListener('drop', (event) => {
+            event.preventDefault();
+            element.classList.remove('folder-drop-target');
+            if (draggedFolderId) moveFolder(draggedFolderId, destinationId);
+            draggedFolderId = null;
+        });
+    }
+
+    function openMoveFolderDialog(folder) {
+        movingFolderId = folder.id;
+        document.getElementById('move-folder-title').textContent = `Move ${folder.name}`;
+        moveFolderDestination.replaceChildren();
+        const destinations = [{ id: null, name: 'Library' }, ...folders.slice().sort((first, second) => folderPath(first.id).map((item) => item.name).join(' / ').localeCompare(folderPath(second.id).map((item) => item.name).join(' / ')))];
+        destinations.forEach((destination) => {
+            if (destination.id !== folder.parentId && !canMoveFolder(folder.id, destination.id)) return;
+            const option = document.createElement('option');
+            option.value = destination.id || '';
+            option.textContent = destination.id ? ['Library', ...folderPath(destination.id).map((item) => item.name)].join(' / ') : 'Library';
+            moveFolderDestination.append(option);
+        });
+        moveFolderDestination.value = folder.parentId || '';
+        moveFolderDialog.showModal();
+        document.body.classList.add('prompt-dialog-open');
+        moveFolderDestination.focus();
     }
 
     function clearFilters() {
@@ -143,6 +197,7 @@
             button.textContent = folder.name;
             if (index === path.length - 1) button.setAttribute('aria-current', 'page');
             button.addEventListener('click', () => { currentFolderId = folder.id; render(); });
+            makeFolderDropTarget(button, folder.id);
             breadcrumbs.append(button);
         });
         document.getElementById('add-folder').title = 'Create a folder here';
@@ -161,6 +216,18 @@
         children.forEach((folder) => {
             const card = document.createElement('article');
             card.className = 'folder-card';
+            card.draggable = true;
+            card.addEventListener('dragstart', (event) => {
+                draggedFolderId = folder.id;
+                event.dataTransfer.effectAllowed = 'move';
+                event.dataTransfer.setData('text/plain', folder.id);
+                card.classList.add('folder-dragging');
+            });
+            card.addEventListener('dragend', () => {
+                draggedFolderId = null;
+                document.querySelectorAll('.folder-dragging, .folder-drop-target').forEach((item) => item.classList.remove('folder-dragging', 'folder-drop-target'));
+            });
+            makeFolderDropTarget(card, folder.id);
             const open = document.createElement('button');
             open.type = 'button';
             open.className = 'folder-open';
@@ -184,6 +251,14 @@
             renameFallback.setAttribute('aria-hidden', 'true');
             renameFallback.textContent = '\u270e';
             rename.append(renameFallback);
+            const move = action('', 'folder-input', 'icon-button', () => openMoveFolderDialog(folder));
+            move.setAttribute('aria-label', `Move ${folder.name}`);
+            move.title = `Move ${folder.name}`;
+            const moveFallback = document.createElement('span');
+            moveFallback.className = 'icon-fallback';
+            moveFallback.setAttribute('aria-hidden', 'true');
+            moveFallback.textContent = '\u2192';
+            move.append(moveFallback);
             const remove = action('', 'trash-2', 'icon-button', () => {
                 if (!confirm(`Delete "${folder.name}"? Its prompts and subfolders will be moved up one level.`)) return;
                 prompts.forEach((prompt) => { if (prompt.folderId === folder.id) prompt.folderId = folder.parentId; });
@@ -200,7 +275,7 @@
             removeFallback.setAttribute('aria-hidden', 'true');
             removeFallback.textContent = '\u00d7';
             remove.append(removeFallback);
-            actions.append(rename, remove);
+            actions.append(move, rename, remove);
             card.append(open, actions);
             folderList.append(card);
         });
@@ -290,6 +365,15 @@
     document.getElementById('close-folder-dialog').addEventListener('click', () => folderDialog.close());
     document.getElementById('cancel-folder-dialog').addEventListener('click', () => folderDialog.close());
     folderDialog.addEventListener('close', () => document.body.classList.remove('prompt-dialog-open'));
+    document.getElementById('close-move-folder-dialog').addEventListener('click', () => moveFolderDialog.close());
+    document.getElementById('cancel-move-folder-dialog').addEventListener('click', () => moveFolderDialog.close());
+    moveFolderDialog.addEventListener('close', () => document.body.classList.remove('prompt-dialog-open'));
+    document.getElementById('move-folder-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const destinationId = moveFolderDestination.value || null;
+        moveFolderDialog.close();
+        moveFolder(movingFolderId, destinationId);
+    });
     document.getElementById('folder-form').addEventListener('submit', (event) => {
         event.preventDefault();
         const name = folderName.value.trim();

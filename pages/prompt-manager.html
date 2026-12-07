@@ -48,6 +48,13 @@
             <div class="form-actions"><button type="button" class="secondary-button" id="cancel-folder-dialog">Cancel</button><button type="submit" class="primary-button">Save Folder</button></div>
         </form>
     </dialog>
+    <dialog id="move-folder-dialog" class="prompt-dialog" aria-labelledby="move-folder-title">
+        <form id="move-folder-form">
+            <div class="dialog-heading"><h2 id="move-folder-title">Move Folder</h2><button type="button" class="icon-button" id="close-move-folder-dialog" aria-label="Close" title="Close"><i data-lucide="x" aria-hidden="true"></i><span class="icon-fallback" aria-hidden="true">&times;</span></button></div>
+            <label>Destination<select id="move-folder-destination"></select></label>
+            <div class="form-actions"><button type="button" class="secondary-button" id="cancel-move-folder-dialog">Cancel</button><button type="submit" class="primary-button">Move Folder</button></div>
+        </form>
+    </dialog>
     <script src="page-motion.js"></script>
 </body>
 </html>

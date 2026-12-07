@@ -27,6 +27,9 @@ body.subpage .prompts-heading { padding: 0 0 30px; display: flex; align-items: f
 .list-heading span, .storage-status { color: #a2b0ba; font-size: 0.78rem; }
 .folder-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; }
 .folder-card { display: flex; align-items: center; min-width: 0; border: 1px solid var(--page-line); border-radius: 4px; background: rgba(8, 12, 19, 0.78); }
+.folder-card[draggable="true"] { cursor: grab; }
+.folder-card.folder-dragging { opacity: 0.5; }
+.folder-card.folder-drop-target, .breadcrumbs button.folder-drop-target { outline: 2px solid #a7d8c2; outline-offset: 2px; }
 .folder-open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; min-height: 74px; padding: 14px; color: var(--page-ice); text-align: left; background: transparent; border: 0; }
 .folder-open > svg { width: 22px; height: 22px; color: var(--page-gold); }
 .folder-open span { min-width: 0; overflow-wrap: anywhere; }
