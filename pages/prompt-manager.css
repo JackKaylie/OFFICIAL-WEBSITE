@@ -25,7 +25,7 @@ body.subpage .prompts-heading { padding: 0 0 30px; display: flex; align-items: f
 .list-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .list-heading h2 { font-size: 1rem; margin: 0; }
 .list-heading span, .storage-status { color: #a2b0ba; font-size: 0.78rem; }
-.folder-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px; }
+.folder-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .folder-card { display: flex; align-items: center; min-width: 0; border: 1px solid var(--page-line); border-radius: 4px; background: rgba(8, 12, 19, 0.78); }
 .folder-card[draggable="true"] { cursor: grab; }
 .folder-card.folder-dragging { opacity: 0.5; }
