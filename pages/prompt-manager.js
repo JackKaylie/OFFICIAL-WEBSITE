@@ -20,9 +20,27 @@
     let draggedFolderId = null;
     let currentFolderId = null;
     let filter = 'all';
-    let canSave = true;
     let prompts = [];
     let folders = [];
+    let localPrompts = [];
+    let localFolders = [];
+    let auth;
+    let database;
+    let user = null;
+    let promptsRef;
+    let foldersRef;
+    let subscriptions = [];
+    let session = 0;
+    let ready = false;
+    let busy = false;
+    let dirty = false;
+    let baseline = { prompts: [], folders: [] };
+    let remote = { prompts: null, folders: null };
+    const workspace = document.getElementById('prompt-workspace');
+    const signIn = document.getElementById('prompt-sign-in');
+    const signOut = document.getElementById('prompt-sign-out');
+    const importLocal = document.getElementById('import-local');
+    const retrySave = document.getElementById('retry-save');
 
     try {
         const saved = localStorage.getItem(storageKey);
@@ -31,21 +49,85 @@
             const savedPrompts = Array.isArray(parsed) ? parsed : parsed.prompts;
             const savedFolders = Array.isArray(parsed) ? [] : parsed.folders;
             if (!Array.isArray(savedPrompts) || !savedPrompts.every((prompt) => prompt && typeof prompt.id === 'string' && typeof prompt.title === 'string' && typeof prompt.category === 'string' && typeof prompt.content === 'string' && typeof prompt.favorite === 'boolean' && (prompt.folderId === undefined || prompt.folderId === null || typeof prompt.folderId === 'string')) || !Array.isArray(savedFolders) || !savedFolders.every((folder) => folder && typeof folder.id === 'string' && typeof folder.name === 'string' && (folder.parentId === null || typeof folder.parentId === 'string'))) throw new Error('Invalid data');
-            prompts = savedPrompts.map((prompt) => ({ ...prompt, folderId: prompt.folderId || null }));
-            folders = savedFolders;
+            localPrompts = savedPrompts.map((prompt) => ({ ...prompt, folderId: prompt.folderId || null }));
+            localFolders = savedFolders;
         }
     } catch {
-        canSave = false;
-        storageStatus.textContent = 'Saved prompts could not be loaded. Changes will only last in this tab.';
+        storageStatus.textContent = 'The browser backup could not be read. It has not been changed.';
     }
 
-    function save() {
-        if (!canSave) return;
+    function updateControls() {
+        workspace.hidden = !ready;
+        workspace.inert = busy || dirty;
+        signOut.disabled = busy;
+        importLocal.hidden = !user || !ready || (!localPrompts.length && !localFolders.length);
+        importLocal.disabled = busy || dirty;
+        retrySave.hidden = !dirty;
+        retrySave.disabled = busy;
+    }
+
+    function errorMessage(error) {
+        if (error.code === 'permission-denied') return 'Access denied. Publish the prompt manager Firestore rules and reload.';
+        if (error.code === 'auth/unauthorized-domain') return 'Authorize this domain in Firebase Authentication.';
+        return error.message || 'Check your connection and try again.';
+    }
+
+    function applyRemote() {
+        if (!ready || busy || dirty) return;
+        prompts = remote.prompts.map((item) => ({ ...item }));
+        folders = remote.folders.map((item) => ({ ...item }));
+        baseline = { prompts: prompts.map((item) => ({ ...item })), folders: folders.map((item) => ({ ...item })) };
+        if (currentFolderId && !folders.some((folder) => folder.id === currentFolderId)) currentFolderId = null;
+        render();
+    }
+
+    async function refreshRemote() {
+        const snapshots = await Promise.all([promptsRef.get({ source: 'server' }), foldersRef.get({ source: 'server' })]);
+        return {
+            prompts: snapshots[0].docs.map((doc) => ({ ...doc.data(), id: doc.id })),
+            folders: snapshots[1].docs.map((doc) => ({ ...doc.data(), id: doc.id }))
+        };
+    }
+
+    async function save() {
+        if (!ready || busy || !user) return;
+        const startedSession = session;
+        const changes = [];
+        for (const [key, reference, items] of [['prompts', promptsRef, prompts], ['folders', foldersRef, folders]]) {
+            const previous = new Map(baseline[key].map((item) => [item.id, item]));
+            const current = new Map(items.map((item) => [item.id, item]));
+            for (const item of items) {
+                if (JSON.stringify(item) !== JSON.stringify(previous.get(item.id))) changes.push({ reference: reference.doc(item.id), item: { ...item } });
+            }
+            for (const item of baseline[key]) {
+                if (!current.has(item.id)) changes.push({ reference: reference.doc(item.id), item: null });
+            }
+        }
+        if (!changes.length) return;
+        dirty = true;
+        busy = true;
+        updateControls();
+        storageStatus.textContent = 'Saving to your Google account...';
         try {
-            localStorage.setItem(storageKey, JSON.stringify({ prompts, folders }));
-            storageStatus.textContent = 'Saved on this browser only';
-        } catch {
-            storageStatus.textContent = 'Browser storage is unavailable or full. Changes will only last in this tab.';
+            for (let offset = 0; offset < changes.length; offset += 400) {
+                const batch = database.batch();
+                changes.slice(offset, offset + 400).forEach(({ reference, item }) => item ? batch.set(reference, item) : batch.delete(reference));
+                await batch.commit();
+            }
+            const refreshed = await refreshRemote();
+            if (startedSession !== session) return;
+            remote = refreshed;
+            dirty = false;
+            storageStatus.textContent = 'Saved privately to your Google account.';
+        } catch (error) {
+            if (startedSession !== session) return;
+            storageStatus.textContent = `Not saved. ${errorMessage(error)} Retry before leaving this page.`;
+        } finally {
+            if (startedSession === session) {
+                busy = false;
+                updateControls();
+                applyRemote();
+            }
         }
     }
 
@@ -414,5 +496,113 @@
         render();
         announcement.textContent = existing ? 'Prompt updated' : 'Prompt added';
     });
+
+    signIn.addEventListener('click', async () => {
+        if (!auth) return;
+        signIn.disabled = true;
+        try { await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+        catch (error) { storageStatus.textContent = errorMessage(error); }
+        finally { signIn.disabled = false; }
+    });
+    signOut.addEventListener('click', async () => {
+        if (dirty && !confirm('Your changes have not been saved. Sign out and discard them?')) return;
+        try { await auth.signOut(); }
+        catch (error) { storageStatus.textContent = errorMessage(error); }
+    });
+    retrySave.addEventListener('click', save);
+    window.addEventListener('beforeunload', (event) => {
+        if (!dirty && !busy) return;
+        event.preventDefault();
+        event.returnValue = '';
+    });
+    importLocal.addEventListener('click', async () => {
+        if (!ready || busy || dirty || !user) return;
+        if (!confirm(`Import ${localPrompts.length} prompts and ${localFolders.length} folders from this browser into this Google account? Existing records will not be overwritten.`)) return;
+        const startedSession = session;
+        const records = [
+            ...localFolders.map((item) => ({ reference: foldersRef.doc(item.id), item })),
+            ...localPrompts.map((item) => ({ reference: promptsRef.doc(item.id), item }))
+        ];
+        busy = true;
+        updateControls();
+        storageStatus.textContent = 'Importing browser prompts...';
+        try {
+            for (let offset = 0; offset < records.length; offset += 100) {
+                const chunk = records.slice(offset, offset + 100);
+                await database.runTransaction(async (transaction) => {
+                    const snapshots = await Promise.all(chunk.map(({ reference }) => transaction.get(reference)));
+                    chunk.forEach(({ reference, item }, index) => {
+                        if (!snapshots[index].exists) transaction.set(reference, item);
+                    });
+                });
+            }
+            const refreshed = await refreshRemote();
+            if (startedSession !== session) return;
+            remote = refreshed;
+            storageStatus.textContent = 'Browser prompts imported. The original browser backup remains unchanged.';
+        } catch (error) {
+            if (startedSession !== session) return;
+            storageStatus.textContent = `Import incomplete. ${errorMessage(error)} Your browser backup is unchanged; you can retry.`;
+        } finally {
+            if (startedSession === session) {
+                busy = false;
+                updateControls();
+                applyRemote();
+            }
+        }
+    });
+
+    function onUser(nextUser) {
+        session += 1;
+        const startedSession = session;
+        subscriptions.forEach((unsubscribe) => unsubscribe());
+        subscriptions = [];
+        user = nextUser;
+        prompts = [];
+        folders = [];
+        baseline = { prompts: [], folders: [] };
+        remote = { prompts: null, folders: null };
+        ready = false;
+        busy = false;
+        dirty = false;
+        currentFolderId = null;
+        clearFilters();
+        [dialog, folderDialog, moveFolderDialog].forEach((item) => { if (item.open) item.close(); });
+        signIn.hidden = Boolean(user);
+        signOut.hidden = !user;
+        document.getElementById('prompt-account').textContent = user ? user.displayName || user.email || 'Google account' : '';
+        storageStatus.textContent = user ? 'Loading your private prompt library...' : 'Sign in with Google to access your prompts.';
+        updateControls();
+        render();
+        if (!user) return;
+        const owner = database.collection('users').doc(user.uid);
+        promptsRef = owner.collection('prompts');
+        foldersRef = owner.collection('promptFolders');
+        let failed = false;
+        const watch = (reference, key) => reference.onSnapshot({ includeMetadataChanges: true }, (snapshot) => {
+            if (startedSession !== session || failed || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return;
+            remote[key] = snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+            ready = Boolean(remote.prompts && remote.folders);
+            updateControls();
+            if (ready && !busy && !dirty) storageStatus.textContent = 'Synced privately to your Google account.';
+            applyRemote();
+        }, (error) => {
+            if (startedSession !== session) return;
+            failed = true;
+            ready = false;
+            updateControls();
+            storageStatus.textContent = errorMessage(error);
+        });
+        subscriptions.push(watch(promptsRef, 'prompts'), watch(foldersRef, 'folders'));
+    }
+
+    try {
+        if (!window.firebase?.auth || !window.firebase?.firestore || !window.CORE_FIREBASE_CONFIG) throw new Error('Firebase is unavailable. Check your connection and reload.');
+        const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(window.CORE_FIREBASE_CONFIG);
+        auth = app.auth();
+        database = app.firestore();
+        signIn.disabled = false;
+        auth.onAuthStateChanged(onUser, (error) => { onUser(null); storageStatus.textContent = errorMessage(error); });
+    } catch (error) { storageStatus.textContent = errorMessage(error); }
     render();
 })();

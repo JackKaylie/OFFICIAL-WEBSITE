@@ -7,6 +7,10 @@
     <link rel="icon" type="image/png" href="../WEBSITE LOGO.png">
     <link rel="stylesheet" href="page-theme.css">
     <link rel="stylesheet" href="prompt-manager.css">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+    <script src="firebase-config.js" defer></script>
     <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
     <script src="prompt-manager.js" defer></script>
 </head>
@@ -15,8 +19,12 @@
     <main class="school-container prompts">
         <header class="prompts-heading">
             <div><p class="prompts-kicker">YOUR PROMPT LIBRARY</p><h1>Prompt Manager</h1><p class="prompts-description">Your ideas, ready when you need them.</p></div>
-            <div class="heading-actions"><button type="button" class="secondary-button" id="add-folder"><i data-lucide="folder-plus" aria-hidden="true"></i>New Folder</button><button type="button" class="primary-button" id="add-prompt"><i data-lucide="plus" aria-hidden="true"></i>New Prompt</button></div>
+            <div class="heading-actions"><span id="prompt-account"></span><button type="button" class="secondary-button" id="prompt-sign-in" disabled><i data-lucide="log-in" aria-hidden="true"></i>Sign in with Google</button><button type="button" class="secondary-button" id="prompt-sign-out" hidden><i data-lucide="log-out" aria-hidden="true"></i>Sign out</button></div>
         </header>
+        <p class="storage-status" id="storage-status" role="status">Connecting securely...</p>
+        <div class="heading-actions"><button type="button" class="secondary-button" id="import-local" hidden><i data-lucide="upload" aria-hidden="true"></i>Import browser prompts</button><button type="button" class="secondary-button" id="retry-save" hidden>Retry saving</button></div>
+        <div id="prompt-workspace" hidden>
+        <div class="heading-actions workspace-actions"><button type="button" class="secondary-button" id="add-folder"><i data-lucide="folder-plus" aria-hidden="true"></i>New Folder</button><button type="button" class="primary-button" id="add-prompt"><i data-lucide="plus" aria-hidden="true"></i>New Prompt</button></div>
         <nav class="breadcrumbs" id="breadcrumbs" aria-label="Folder path"></nav>
         <div class="prompts-toolbar">
             <label class="search-field"><i data-lucide="search" aria-hidden="true"></i><span class="visually-hidden">Search prompts</span><input id="search-prompts" type="search" placeholder="Search prompts..." autocomplete="off"></label>
@@ -28,7 +36,7 @@
         <section id="folder-section" aria-labelledby="folder-heading"><div class="list-heading"><h2 id="folder-heading">Folders</h2><span id="folder-count"></span></div><div id="folder-list" class="folder-list"></div></section>
         <div class="list-heading prompt-list-heading"><h2>Prompts</h2><span id="prompt-count">0 prompts</span></div>
         <section id="prompt-list" class="prompt-list" aria-label="Saved prompts"></section>
-        <p class="storage-status" id="storage-status" role="status">Saved on this browser only</p>
+        </div>
         <p class="visually-hidden" id="announcement" role="status" aria-live="polite"></p>
     </main>
     <dialog id="prompt-dialog" class="prompt-dialog" aria-labelledby="dialog-title">

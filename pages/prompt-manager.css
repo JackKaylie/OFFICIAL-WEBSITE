@@ -3,7 +3,9 @@ body.subpage .prompts-heading { padding: 0 0 30px; display: flex; align-items: f
 .prompts-kicker { color: #a7d8c2; font-size: 0.72rem; font-weight: 700; margin: 0 0 10px; }
 .prompts-heading h1 { margin: 0; font-size: 2rem; letter-spacing: 0; }
 .prompts-description { color: #a2b0ba; margin: 9px 0 0; font-size: 0.9rem; }
-.heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.heading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.workspace-actions { justify-content: flex-end; margin-top: 20px; }
+.prompts [hidden] { display: none !important; }
 .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; color: #82919a; font-size: 0.85rem; overflow-wrap: anywhere; }
 .breadcrumbs button { color: #b6c2cc; background: none; border: 0; padding: 4px 0; text-align: left; }
 .breadcrumbs button:hover { color: var(--page-gold); }

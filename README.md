@@ -38,7 +38,9 @@ Dailies are saved in this browser's local storage, not synced with Google or oth
 
 Open Games > Prompt Manager or [pages/prompt-manager.html](pages/prompt-manager.html). Organize prompts in nested folders, such as Pinterest Pins > Pin Types > Product Pins, with no fixed nesting limit. Use the breadcrumb to navigate, and edit a prompt to move it to another folder. Move a folder and all its contents using its Move button, or drag it onto another folder or a breadcrumb. Expand or collapse each prompt without losing access to its copy button. Deleting a folder moves its prompts and subfolders up one level. Search and Favorites include the current folder and its descendants. Existing prompts remain in the library root with their categories intact.
 
-Prompts and folders are stored only in this browser and are not synced; clearing site data removes them. The site does not send prompts to an AI service. Clipboard access requires HTTPS or localhost.
+Sign in with Google to save prompts and folders privately to your account and sync across devices. To bring over prompts saved by the old browser-only version, open the published site in the same browser and click **Import browser prompts** after signing in. The import does not overwrite existing account records or remove the browser backup. Wait for the saved status before leaving; if a save fails, use Retry saving. The site does not send prompts to an AI service. Google sign-in and clipboard access require HTTPS or localhost.
+
+**Required setup:** publish [firestore.rules](firestore.rules) in Firebase Console > Firestore Database > Rules. Prompt records use `users/{uid}/prompts/{promptId}` and folders use `users/{uid}/promptFolders/{folderId}`; only the matching signed-in account can read or write them.
 
 ## Private task manager
 
