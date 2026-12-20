@@ -50,6 +50,85 @@ service cloud.firestore {
 					&& request.resource.data.createdAt is number
 					&& request.resource.data.updatedAt is number;
 			}
+
+			match /businessThreads/{threadId} {
+				allow read, delete: if isDrawingAdmin() && request.auth.uid == userId;
+				allow create, update: if isDrawingAdmin() && request.auth.uid == userId
+					&& request.resource.data.keys().hasOnly(['title', 'store', 'summary', 'status', 'createdAt', 'updatedAt'])
+					&& request.resource.data.title is string
+					&& request.resource.data.title.size() > 0
+					&& request.resource.data.title.size() <= 120
+					&& request.resource.data.store in ['Feralis Clothing', 'Feralis Official']
+					&& request.resource.data.summary is string
+					&& request.resource.data.summary.size() <= 4000
+					&& request.resource.data.status in ['active', 'archived']
+					&& request.resource.data.createdAt is number
+					&& request.resource.data.updatedAt is number;
+
+				match /messages/{messageId} {
+					allow read, delete: if isDrawingAdmin() && request.auth.uid == userId;
+					allow create: if isDrawingAdmin() && request.auth.uid == userId
+						&& request.resource.data.keys().hasOnly(['text', 'author', 'createdAt'])
+						&& request.resource.data.text is string
+						&& request.resource.data.text.size() > 0
+						&& request.resource.data.text.size() <= 5000
+						&& request.resource.data.author == userId
+						&& request.resource.data.createdAt is number;
+				}
+			}
+
+			match /businessAgents/{agentId} {
+				allow read, delete: if isDrawingAdmin() && request.auth.uid == userId;
+				allow create, update: if isDrawingAdmin() && request.auth.uid == userId
+					&& request.resource.data.keys().hasOnly(['name', 'role', 'instructions', 'status', 'createdAt', 'updatedAt'])
+					&& request.resource.data.name is string
+					&& request.resource.data.name.size() > 0
+					&& request.resource.data.name.size() <= 100
+					&& request.resource.data.role is string
+					&& request.resource.data.role.size() > 0
+					&& request.resource.data.role.size() <= 180
+					&& request.resource.data.instructions is string
+					&& request.resource.data.instructions.size() > 0
+					&& request.resource.data.instructions.size() <= 12000
+					&& request.resource.data.status == 'blueprint'
+					&& request.resource.data.createdAt is number
+					&& request.resource.data.updatedAt is number;
+			}
+
+			match /businessPins/{pinId} {
+				allow read, delete: if isDrawingAdmin() && request.auth.uid == userId;
+				allow create, update: if isDrawingAdmin() && request.auth.uid == userId
+					&& request.resource.data.keys().hasOnly(['product', 'store', 'angle', 'keywords', 'destination', 'details', 'audience', 'pinTitle', 'pinDescription', 'pinHashtags', 'status', 'createdAt', 'updatedAt'])
+					&& request.resource.data.product is string
+					&& request.resource.data.product.size() > 0
+					&& request.resource.data.product.size() <= 160
+					&& request.resource.data.store in ['Feralis Clothing', 'Feralis Official']
+					&& request.resource.data.angle is string
+					&& request.resource.data.angle.size() > 0
+					&& request.resource.data.angle.size() <= 300
+					&& request.resource.data.keywords is string
+					&& request.resource.data.keywords.size() <= 500
+					&& request.resource.data.destination is string
+					&& request.resource.data.destination.size() <= 2048
+					&& request.resource.data.status == 'brief'
+					&& request.resource.data.createdAt is number
+					&& request.resource.data.updatedAt is number
+					&& (!request.resource.data.keys().hasAny(['details', 'audience', 'pinTitle', 'pinDescription', 'pinHashtags']) || (
+						request.resource.data.pinTitle is string
+						&& request.resource.data.pinTitle.size() > 0
+						&& request.resource.data.pinTitle.size() <= 100
+						&& request.resource.data.pinDescription is string
+						&& request.resource.data.pinDescription.size() > 0
+						&& request.resource.data.pinDescription.size() <= 500
+						&& request.resource.data.pinHashtags is string
+						&& request.resource.data.pinHashtags.size() <= 250
+						&& request.resource.data.details is string
+						&& request.resource.data.details.size() > 0
+						&& request.resource.data.details.size() <= 1000
+						&& request.resource.data.audience is string
+						&& request.resource.data.audience.size() <= 200
+					));
+			}
 		}
 
 		match /drawingReferences/{referenceId} {

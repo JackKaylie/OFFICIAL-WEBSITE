@@ -1,11 +1,17 @@
-# OFFICIAL-WEBSITE
-The official website of Jack Kaylie
+# FERALIS
+The official Feralis website for clothing, mousepads, and creative projects.
 
 ## Firebase setup
 
 The typing test works immediately with browser-local storage. To enable Google sign-in and cross-device sync, configure the Firebase web app in `pages/firebase-config.js`, enable Google under Authentication, create a Firestore database, and add your hosted domain (and `localhost` when developing) to the authorized domains.
 
 Serve this folder through a local web server or its HTTPS hosted URL. Firebase authentication and uploads will not work reliably from a `file://` URL.
+
+## Feralis Coach
+
+The private Workroom opens on Feralis Coach, powered by a model running locally in Ollama. It can guide business tasks, draft product copy, and review an idea from customer, money, and operations perspectives. Messages stay on this computer and are not sent to a cloud AI service. The Coach cannot access the store, publish posts, or change records. Chat history stays in the current browser tab.
+
+**One-time local setup:** Install Ollama, then run `ollama pull gemma3:4b` in PowerShell. Keep the Ollama app running and open the Workroom through `localhost` on the same computer. The Coach lists models installed in Ollama; chat is not persisted. Product drafts and Projects continue to use the existing private Firestore collections.
 
 ## Drawing reference library
 

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#edf1ec">
+    <title>FERALIS | OPERATIONS</title>
+    <link rel="icon" type="image/svg+xml" href="../feralis-mark.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="page-theme.css">
+    <link rel="stylesheet" href="business-hub.css">
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" defer></script>
+    <script src="firebase-config.js" defer></script>
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+    <script src="business-hub.js" defer></script>
+</head>
+<body class="subpage business-hub">
+    <div class="back-btn"><a href="../index.html">FERALIS HOME</a></div>
+    <main class="ops-shell">
+        <aside class="ops-sidebar" aria-label="Business workspace">
+            <a class="ops-brand" href="#overview" aria-label="Feralis Ops home"><span class="brand-mark">F</span><span>FERALIS <small>OPERATIONS</small></span></a>
+            <label class="store-switcher"><span>WORKSPACE</span><select id="store-filter" aria-label="Filter by store"><option value="all">All stores</option><option>Feralis Clothing</option><option>Feralis Official</option></select></label>
+            <nav class="ops-nav" aria-label="Main navigation">
+                <button type="button" data-view="overview" aria-current="page"><i data-lucide="bot" aria-hidden="true"></i>Coach</button>
+                <button type="button" data-view="threads"><i data-lucide="messages-square" aria-hidden="true"></i>Projects<span id="nav-thread-count">0</span></button>
+                <button type="button" data-view="agents"><i data-lucide="bot" aria-hidden="true"></i>AI prompts<span id="nav-agent-count">0</span></button>
+                <button type="button" data-view="pins"><i data-lucide="image" aria-hidden="true"></i>Pinterest<span id="nav-pin-count">0</span></button>
+            </nav>
+            <div class="sidebar-note"><span class="live-dot"></span><span>Private workspace<br><strong>Your Feralis tools</strong></span></div>
+        </aside>
+
+        <div class="ops-main">
+            <header class="ops-topbar">
+                <div><p class="eyebrow">FERALIS / WORKROOM</p><p class="topbar-date" id="today-label"></p></div>
+                <div class="account-controls"><span id="account-label">Not signed in</span><button class="button button-dark" id="sign-in" type="button" disabled><i data-lucide="log-in" aria-hidden="true"></i>Sign in</button><button class="icon-button" id="sign-out" type="button" aria-label="Sign out" title="Sign out" hidden><i data-lucide="log-out" aria-hidden="true"></i></button></div>
+            </header>
+
+            <p class="ops-status" id="ops-status" role="status">Connecting to your private workspace...</p>
+            <section id="locked-view" class="locked-view" aria-labelledby="locked-title">
+                <div class="lock-illustration" aria-hidden="true"><i data-lucide="lock-keyhole"></i></div>
+                <p class="eyebrow">PRIVATE WORKROOM</p><h1 id="locked-title">Your business, in one place.</h1>
+                <p id="locked-description">Sign in above with your Feralis owner account to open your projects, prompts, and Pinterest ideas.</p>
+            </section>
+
+            <div id="ops-workspace" class="ops-workspace" hidden>
+                <section id="overview-view" class="ops-view">
+                    <div class="coach-heading"><div><p class="eyebrow">FERALIS / LOCAL COACH</p><h1>What are we working on?</h1><p>Tell me what you’re trying to get done. I’ll help break it into a clear next step.</p></div><label class="coach-model-picker">Local model<select id="coach-model" aria-label="Choose a model running on this computer" disabled><option value="">Checking Ollama...</option></select></label></div>
+                    <p class="coach-privacy-note">Your chat runs on this computer through Ollama. Messages aren’t sent to Google or saved by Workroom.</p>
+                    <p id="coach-model-note" class="coach-model-note" role="status">Install and start Ollama to use the local Coach.</p>
+                    <div id="coach-messages" class="coach-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+                    <div class="coach-starters" aria-label="Start with a common task">
+                        <button type="button" data-coach-starter="Help me create a Pinterest post. Ask me for the product name and its true details.">Create a product post</button>
+                        <button type="button" data-coach-starter="Help me stress-test a business idea from customer, money, and operations perspectives. Ask me for the idea first.">Review a business idea</button>
+                        <button type="button" data-coach-starter="Help me choose one high-impact task for today. Ask me about my goal and how much time I have.">Pick today’s priority</button>
+                    </div>
+                    <form id="coach-form" class="coach-form"><label class="sr-only" for="coach-input">Message Feralis Coach</label><textarea id="coach-input" maxlength="4000" rows="2" placeholder="Tell me what you need help with..." required></textarea><button id="coach-send" class="button button-coral" type="submit"><i data-lucide="arrow-up" aria-hidden="true"></i><span>Send</span></button></form>
+                    <p id="coach-status" class="coach-status" role="status" aria-live="polite"></p>
+                    <p class="coach-caption">The Coach can advise and draft. It cannot change your store or publish anything for you.</p>
+                    <nav class="coach-shortcuts" aria-label="Workroom shortcuts"><button type="button" data-view="pins">Open Post Studio</button><button type="button" data-view="threads">Open Projects</button><button type="button" data-view="agents">Saved AI prompts</button></nav>
+                </section>
+
+                <section id="threads-view" class="ops-view" hidden>
+                    <div class="view-heading"><div><p class="eyebrow">PROJECTS</p><h1>Projects &amp; notes</h1><p>Keep plans, decisions, and next steps together.</p></div><button class="button button-coral" type="button" data-action="new-thread"><i data-lucide="plus" aria-hidden="true"></i>New project</button></div>
+                    <div class="thread-workspace surface"><aside class="thread-list-panel"><div class="thread-list-heading"><h2>Your projects</h2><span id="thread-total">0</span></div><div id="thread-list" class="thread-list"></div></aside><section class="thread-detail" aria-live="polite"><div id="thread-empty" class="empty-detail"><i data-lucide="messages-square" aria-hidden="true"></i><h2>Choose a project</h2><p>Or start one to keep its notes and next steps together.</p></div><div id="thread-content" hidden><div class="thread-detail-heading"><div><p id="thread-store" class="eyebrow"></p><h2 id="thread-title"></h2><p id="thread-summary"></p></div><button class="icon-button" id="archive-thread" type="button" title="Archive project" aria-label="Archive project"><i data-lucide="archive" aria-hidden="true"></i></button></div><div id="message-list" class="message-list"></div><form id="message-form" class="message-form"><label class="sr-only" for="message-input">Add a note</label><textarea id="message-input" maxlength="5000" rows="2" placeholder="Add a note or next step..."></textarea><button class="button button-dark" type="submit" aria-label="Add note"><i data-lucide="arrow-up" aria-hidden="true"></i></button></form></div></section></div>
+                </section>
+
+                <section id="agents-view" class="ops-view" hidden>
+                    <div class="view-heading"><div><p class="eyebrow">AI PROMPTS</p><h1>Reusable instructions</h1><p>Save prompts for jobs you do more than once.</p></div><button class="button button-coral" type="button" data-action="new-agent"><i data-lucide="plus" aria-hidden="true"></i>New prompt</button></div>
+                    <div class="connection-banner"><i data-lucide="info" aria-hidden="true"></i><div><strong>Use a saved prompt with the Coach</strong><span>Copy a prompt, then paste it into Feralis Coach or another AI chat.</span></div></div>
+                    <div id="agent-list" class="agent-grid"></div>
+                </section>
+
+                <section id="pins-view" class="ops-view" hidden>
+                    <div class="view-heading"><div><p class="eyebrow">PINTEREST</p><h1>Post drafts</h1><p>Generated copy ready to review and copy.</p></div><button class="button button-coral" type="button" data-action="new-pin"><i data-lucide="plus" aria-hidden="true"></i>Create a post</button></div>
+                    <div class="pin-note"><i data-lucide="info" aria-hidden="true"></i><span>Generated posts are drafts. Review them, then copy and publish them yourself.</span></div>
+                    <div id="pin-list" class="pin-grid"></div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <dialog id="thread-dialog" class="ops-dialog" aria-labelledby="thread-dialog-title"><form id="thread-form"><div class="dialog-heading"><div><p class="eyebrow">NEW PROJECT</p><h2 id="thread-dialog-title">Create a project</h2></div><button class="icon-button" type="button" data-close aria-label="Close" title="Close"><i data-lucide="x" aria-hidden="true"></i></button></div><label>Project name<input id="thread-name" maxlength="120" placeholder="Summer launch" required></label><label>Store<select id="thread-store" required><option>Feralis Clothing</option><option>Feralis Official</option></select></label><label>Goal or notes<textarea id="thread-description" maxlength="4000" rows="3" placeholder="What do you want to get done?"></textarea></label><div class="dialog-actions"><button class="button button-dark" type="submit"><i data-lucide="plus" aria-hidden="true"></i>Create project</button></div></form></dialog>
+    <dialog id="agent-dialog" class="ops-dialog" aria-labelledby="agent-dialog-title"><form id="agent-form"><div class="dialog-heading"><div><p class="eyebrow">SAVE A PROMPT</p><h2 id="agent-dialog-title">New AI prompt</h2></div><button class="icon-button" type="button" data-close aria-label="Close" title="Close"><i data-lucide="x" aria-hidden="true"></i></button></div><label>Prompt name<input id="agent-name" maxlength="100" placeholder="Pinterest descriptions" required></label><label>Use it for<input id="agent-role" maxlength="180" placeholder="Writing product posts" required></label><label>Instructions<textarea id="agent-instructions" maxlength="12000" rows="7" placeholder="Write what you want the AI to do..." required></textarea></label><p class="form-hint">Save it here, then copy it into your AI chat when you need it.</p><div class="dialog-actions"><button class="button button-dark" type="submit"><i data-lucide="save" aria-hidden="true"></i>Save prompt</button></div></form></dialog>
+    <dialog id="pin-dialog" class="ops-dialog" aria-labelledby="pin-dialog-title"><form id="pin-form"><div class="dialog-heading"><div><p class="eyebrow">FERALIS / POST STUDIO</p><h2 id="pin-dialog-title">Create a Pinterest post</h2></div><button class="icon-button" type="button" data-close aria-label="Close" title="Close"><i data-lucide="x" aria-hidden="true"></i></button></div><label>Product name<input id="pin-product" maxlength="160" placeholder="Heavyweight hoodie" required></label><label>Store<select id="pin-store" required><option>Feralis Clothing</option><option>Feralis Official</option></select></label><label>What is true about it?<textarea id="pin-details" maxlength="1000" rows="3" placeholder="Material, fit, size, feel, or other real product details" required></textarea></label><label>Who is it for? <span>(optional)</span><input id="pin-audience" maxlength="200" placeholder="Everyday streetwear fans"></label><label>Search phrases <span>(optional)</span><input id="pin-keywords" maxlength="500" placeholder="streetwear hoodie, heavyweight cotton"></label><label>Product link<input id="pin-url" type="url" maxlength="2048" placeholder="https://feralisofficial.com/..." required></label><p class="form-hint">The local model drafts the copy from your details. Review every claim before posting.</p><div class="dialog-actions"><button class="button button-dark" type="submit"><i data-lucide="sparkles" aria-hidden="true"></i>Generate post</button></div></form></dialog>
+    <dialog id="idea-review-dialog" class="ops-dialog" aria-labelledby="idea-review-title"><form id="idea-review-form"><div class="dialog-heading"><div><p class="eyebrow">THINK IT THROUGH</p><h2 id="idea-review-title">Stress-test an idea</h2></div><button class="icon-button" type="button" data-close aria-label="Close" title="Close"><i data-lucide="x" aria-hidden="true"></i></button></div><label>What is the idea?<textarea id="review-idea" maxlength="2000" rows="4" placeholder="Describe what you want to sell or try..." required></textarea></label><label>Which store? <select id="review-store" required><option>Feralis Clothing</option><option>Feralis Official</option></select></label><label>Who might buy it? <span>(optional)</span><input id="review-customer" maxlength="500" placeholder="Describe the kind of customer"></label><label>What do you know so far? <span>(optional)</span><textarea id="review-facts" maxlength="1000" rows="2" placeholder="Costs, supplier, feedback, or questions"></textarea></label><p class="form-hint">This saves a private Project and copies a review prompt. Paste it into your AI chat; the site does not run AI itself.</p><div class="dialog-actions"><button class="button button-dark" type="submit"><i data-lucide="copy" aria-hidden="true"></i>Save + copy review prompt</button></div></form></dialog>
+    <p id="announcement" class="sr-only" role="status" aria-live="polite"></p>
+    <script src="page-motion.js"></script>
+</body>
+</html>
