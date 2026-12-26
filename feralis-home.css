@@ -290,7 +290,7 @@ body { background: #000000; color: var(--feralis-ink); }
 .hero h1 { font-size: 6rem; }
 .hero-slogan { margin-top: 18px; font-size: 1rem; }
 .hero-description { max-width: 360px; margin-top: 10px; color: #999999; }
-.hero-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 190px)); justify-content: center; gap: 12px; margin-top: 28px; }
+.hero-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 190px)); justify-content: center; gap: 12px; margin-top: 28px; }
 .button-primary, .button-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid #ffffff; font-size: 0.76rem; font-weight: 700; text-decoration: none; }
 .button-primary { background: #ffffff; color: #000000; }
 .button-secondary { background: transparent; color: #ffffff; }
